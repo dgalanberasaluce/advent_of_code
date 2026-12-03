@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 )
 
 var positions = map[string]int{
@@ -19,7 +20,7 @@ var program = "bgoogvbbggggbbbooovvbbggobroovrobbbbrgrbbgbgbvbbbgrvgbggvbvvrovor
 // var program = "roygbvroygbvroygbv"
 // var program = "groovyyoyo"
 
-func part1() {
+func part1() int {
 	current_position := 1
 	dist := 0
 	for _, r := range program {
@@ -36,38 +37,36 @@ func part1() {
 				dist = (6 - relative_position) + v
 			}
 			current_position += dist
-			// fmt.Println("Pos actual: ", current_position, "char:", string(r), "dist", dist)
 		}
 	}
-	fmt.Println("Total distance:", current_position-1)
 
+	return current_position - 1
+}
+
+func part2() int {
+	var order = "rvbgyo"
+	var cycle = len(positions)
+	total := 0
+	prev := 'r' // initial position
+
+	for _, color := range order {
+		count := strings.Count(program, string(color))
+		if count == 0 {
+			continue
+		}
+
+		// Get distance between elements considering a cycle
+		distance := (positions[string(color)]-positions[string(prev)]+cycle-1)%cycle + 1
+
+		// First time = distance; each repetition = cycle
+		total += distance + (count-1)*cycle
+		prev = color
+	}
+
+	return total
 }
 
 func main() {
-	counter := make(map[string]int)
-	for _, w := range program {
-		counter[string(w)]++
-	}
-
-	acc := 0
-	prev := "r"
-
-	for _, elem := range "rvbgyo" {
-		if count, ok := counter[string(elem)]; ok {
-			fmt.Println("Repeticiones de ", string(elem), count)
-			if prev == string(elem) { // Caso inicial "r"
-				acc += count * 6
-			} else {
-				if prev == "r" {
-					acc += (count-1)*6 + positions[string(elem)] - positions["r"]
-				} else {
-					acc += (count-1)*6 + 6 - (positions[string(prev)] - positions[string(elem)])
-				}
-			}
-			prev = string(elem)
-			fmt.Println(acc, string(elem))
-		}
-	}
-
-	fmt.Println(acc)
+	fmt.Println("Total distance (part 1):", part1())
+	fmt.Println("Total distance (part 1):", part2())
 }
