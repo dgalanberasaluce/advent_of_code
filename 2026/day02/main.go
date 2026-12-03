@@ -45,7 +45,7 @@ func part1() int {
 
 func part2() int {
 	var order = "rvbgyo"
-	var cycle = len(positions)
+	var cycleLength = len(positions)
 	total := 0
 	prev := 'r' // initial position
 
@@ -56,10 +56,13 @@ func part2() int {
 		}
 
 		// Get distance between elements considering a cycle
-		distance := (positions[string(color)]-positions[string(prev)]+cycle-1)%cycle + 1
+		// Distance (a,b) = b - a
+		// + cycle to avoid negative number as (ex. ("v","y"): 3-6 = -3)
+		// -1, %cycle and +1 to set result between [1,6] instead of [0,5]
+		distance := (positions[string(color)]-positions[string(prev)]+cycleLength-1)%cycleLength + 1
 
 		// First time = distance; each repetition = cycle
-		total += distance + (count-1)*cycle
+		total += distance + (count-1)*cycleLength
 		prev = color
 	}
 
